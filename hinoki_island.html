@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>紅檜島｜雞排之夜 報名</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--or:#d9663a;--cream:#fbf6ee;--ink:#4a3328;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#d3dbbb;font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink)}
+canvas{display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.brand{position:fixed;top:14px;left:14px;background:rgba(255,255,255,.93);border-radius:22px;padding:12px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 4px 16px rgba(0,0,0,.08);user-select:none;z-index:5}
+.brand .big{font-weight:900;color:var(--or);font-size:30px;line-height:.9;letter-spacing:-1px}
+.brand .sub{display:flex;flex-direction:column;gap:5px}
+.brand .sub b{font-size:20px;letter-spacing:3px;font-weight:900}
+.brand .sub span{font-size:13px;font-weight:900;color:var(--or);letter-spacing:1px}
+.brand .sub span i{font-style:normal;color:var(--ink);margin-left:4px}
+.side{position:fixed;top:14px;right:14px;display:flex;flex-direction:column;gap:10px;z-index:5}
+.side button{width:76px;height:60px;border:none;border-radius:14px;background:rgba(255,255,255,.93);font-size:16px;color:var(--ink);box-shadow:0 3px 10px rgba(0,0,0,.08);font-family:inherit;cursor:pointer}
+.side button:active{transform:scale(.95)}
+.ticker{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.93);border-radius:999px;padding:7px 16px;font-size:13px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.08);z-index:5}
+.ticker b{color:var(--or)}
+.cta{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--or);color:#fff;font-weight:900;font-size:18px;border:none;border-radius:999px;padding:13px 34px;box-shadow:0 6px 18px rgba(217,102,58,.45);font-family:inherit;cursor:pointer;z-index:5;white-space:nowrap}
+.cta:active{transform:translateX(-50%) scale(.96)}
+.panel{position:fixed;left:0;right:0;bottom:0;max-height:80vh;background:var(--cream);border-radius:22px 22px 0 0;transform:translateY(110%);transition:transform .3s ease;overflow:auto;padding:20px 18px 30px;box-shadow:0 -6px 24px rgba(0,0,0,.15);z-index:20}
+.panel.open{transform:none}
+@media(min-width:760px){.panel{left:auto;right:104px;top:14px;bottom:auto;width:400px;border-radius:22px;max-height:calc(100vh - 28px);transform:translateX(140%)}.panel.open{transform:none}}
+.panel .x{position:sticky;top:0;float:right;border:none;background:#fff;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.1);color:var(--ink)}
+.panel h2{margin:2px 0 4px;font-size:22px;font-weight:900}
+.panel h2 em{font-style:normal;color:var(--or)}
+.panel .hint{font-size:13px;opacity:.75;margin:0 0 14px}
+.lbl{font-weight:700;font-size:14px;margin:14px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.chip{display:flex;align-items:center;gap:6px;border:2px solid transparent;background:#fff;border-radius:14px;padding:6px 8px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--ink);text-align:left;line-height:1.15;position:relative}
+.chip.sel{border-color:var(--or);background:#fff3ec}
+.chip .av{flex:0 0 30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:17px}
+.chip .st{position:absolute;top:-6px;right:-4px;font-size:13px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:2px solid #eadfcf;background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.opt.sel{border-color:var(--or);background:var(--or);color:#fff;font-weight:700}
+input[type=text]{width:100%;border:2px solid #eadfcf;border-radius:12px;padding:10px 12px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+.btn{display:block;width:100%;margin-top:18px;border:none;border-radius:14px;background:var(--or);color:#fff;font-size:17px;font-weight:900;padding:13px;cursor:pointer;font-family:inherit}
+.btn.ghost{background:#fff;color:var(--or);border:2px solid var(--or);margin-top:10px}
+.btn:disabled{opacity:.4}
+.card{background:#fff;border-radius:16px;padding:14px;margin-top:10px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed #eadfcf;font-size:14px}
+.row:last-child{border:none}
+.row .av{flex:0 0 32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:18px}
+.row .nm{flex:1;font-weight:700}
+.row .tg{font-size:12px;opacity:.8;text-align:right}
+.stats{display:flex;gap:8px;margin:6px 0 4px}
+.stats div{flex:1;background:#fff;border-radius:14px;padding:10px 4px;text-align:center;font-size:12px}
+.stats b{display:block;font-size:24px;color:var(--or);font-weight:900}
+.count{font-size:34px;font-weight:900;color:var(--or);text-align:center;margin:10px 0;letter-spacing:1px}
+.event{background:#fff;border-radius:16px;padding:14px 16px;line-height:1.9;font-size:15px}
+.event b{color:var(--or)}
+.toast{position:fixed;top:90px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;z-index:40;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.fall{position:fixed;top:-40px;font-size:28px;z-index:30;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+@media(max-width:520px){
+  .brand{padding:9px 13px;gap:9px;border-radius:18px;top:10px;left:10px}
+  .brand .big{font-size:21px}
+  .brand .sub b{font-size:15px;letter-spacing:2px}
+  .brand .sub span{font-size:10.5px}
+  .side{top:10px;right:10px;gap:8px}
+  .side button{width:60px;height:50px;font-size:14px;border-radius:12px}
+}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div class="brand">
+  <div class="big">CHICKEN<br>SOON.</div>
+  <div class="sub"><b>紅檜島</b><span>HINOKI<i>雞排之夜</i></span></div>
+</div>
+
+<div class="side">
+  <button data-act="fit">↗ 全景</button>
+  <button data-act="chars">☺ 角色</button>
+  <button data-act="list">☰ 清單</button>
+  <button data-act="time">◷ 時間</button>
+</div>
+
+<div class="ticker" id="ticker"></div>
+<button class="cta" id="cta">🍗 我要報名</button>
+
+<div class="panel" id="panel"><button class="x" id="px">✕</button><div id="pc"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================== 基本設定 ================== */
+const EVENT = new Date('2026-11-27T20:30:00+08:00');
+const EVENT_END = new Date(EVENT.getTime() + 3 * 3600e3);
+const STORE = 'hinoki-island-rsvp-v1';
+
+const PEOPLE = [
+  {name:'Pan', emo:'🐶', bg:'#3cc3a5', lines:['報名找我就對了！','稽核魂上身…先吃雞排再說','今晚不查帳，只查雞排']},
+  {name:'四喵住持', emo:'🐱', bg:'#f1e4f3', lines:['阿彌陀佛，雞排無罪','施主，雞排要加辣嗎？','四喵今日不念經，改吃雞排']},
+  {name:'Abe Hiroshi', emo:'😎', bg:'#3a3a3a', lines:['今天也是帥氣的一天','墨鏡戴著吃雞排比較香','こんばんは～']},
+  {name:'Ciao', emo:'🦗', bg:'#c89ac7', lines:['Ciao～ 一起走去旅居？','蟋蟀也想吃雞排','Ciao Ciao！']},
+  {name:'Daniel Han', emo:'👴', bg:'#cfc6bd', lines:['想當年在 PwC，我可是…','年輕人，雞排趁熱吃','這島空氣真好']},
+  {name:'Jensen Huang', emo:'🧥', bg:'#6b4bb0', lines:['雞排買越多，省越多！','皮衣穿著剛好不怕油','The more you eat～']},
+  {name:'Miso飼主', emo:'🐕', bg:'#e2574c', lines:['Miso 也想吃雞排','柴犬在家等我帶骨頭','誰有看到我家 Miso？']},
+  {name:'人方', emo:'🏔️', bg:'#f2825a', lines:['爬完山剛好吃雞排','島上那座山我想去','走路就是運動！']},
+  {name:'君', emo:'🍋', bg:'#3cc3a5', lines:['雞排配檸檬剛剛好','擠點檸檬解油膩','今晚見～']},
+  {name:'嫻', emo:'👧', bg:'#c9d7e6', lines:['我會準時到！','雞排要切塊嗎？','好久沒聚了好開心']},
+  {name:'小美冰淇淋', emo:'🍦', bg:'#3cc3a5', lines:['吃完雞排來支冰淇淋？','甜鹹都要才是人生','冰淇淋我帶！(才怪)']},
+  {name:'羊會停', emo:'🐩', bg:'#f6c55b', lines:['羊…會停嗎？','我停下來打個招呼','咩～']},
+  {name:'耿豪', emo:'🐻', bg:'#d8cfc6', lines:['雞排要切，不要辣！','熊熊肚子餓了','今晚吃兩塊可以嗎']},
+  {name:'許佳純', emo:'🧸', bg:'#d8cfc6', lines:['大家好久不見～','島上好漂亮','我先去旅居佔位！']},
+  {name:'豪大大雞排士林總店', emo:'🍗', bg:'#f0b35a', lines:['雞排我專業的','比臉還大的雞排！','今晚由紅檜島主請客']},
+];
+const HOST = {name:'紅檜', emo:'🌲', bg:'#2f8f5b', host:true,
+  lines:['我是島主紅檜 🌲','11/27（五）20:30 旅居文旅大廳！','雞排我請，人到就有！','還沒報名的，按下面按鈕～']};
+
+const GREET = ['嗨～好久不見！','欸！你也在島上！','還記得 PwC 的 busy season 嗎？','最近還在查帳嗎？','今晚 20:30 旅居見？','你雞排要辣嗎？','工時表填了沒 😂','以前同一個 engagement 欸！','你看起來氣色不錯耶！'];
+const REPLY = ['哈哈對啊！','當然記得，回不去了 😭','等等旅居見！','我要大辣！','早就不填工時表啦～','你還是沒變耶！','雞排我已經餓了','tickmark 打到手軟的日子…','一起走過去吧！'];
+const PWC_LINES = ['老東家還是一樣亮…','當年在這裡加班到天亮','這裡的影印機還記得我嗎','PwC 的回憶湧上心頭'];
+const GATHER_LINES = ['雞排好香！','島主萬歲 🌲','排隊排隊～','我要兩塊！','乾杯（用雞排）！'];
+
+const STATUS = {yes:{t:'準時到',i:'✅'}, late:{t:'晚點到',i:'⏰'}, no:{t:'這次不行',i:'😢'}};
+const SPICE = ['原味','小辣','中辣','大辣','不吃雞排'];
+
+/* ================== 工具 ================== */
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+const R = rng(20261127);
+const pick = (a, r=Math.random) => a[Math.floor(r()*a.length)];
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+let rsvp = {};
+try{ rsvp = JSON.parse(localStorage.getItem(STORE)) || {}; }catch(e){ rsvp = {}; }
+const saveRsvp = ()=>{ try{localStorage.setItem(STORE, JSON.stringify(rsvp));}catch(e){} };
+
+/* ================== 地形 ================== */
+const N=40, C=20, TW=64, TH=32, CLIFF=16;
+const iso=(x,y)=>[(x-y)*TW/2,(x+y)*TH/2];
+const rad=a=>13+1.6*Math.sin(3*a+0.5)+1.1*Math.cos(5*a+1.3)+0.7*Math.sin(7*a);
+function landMain(i,j){const dx=i+.5-C,dy=j+.5-C;return Math.hypot(dx,dy)<rad(Math.atan2(dy,dx));}
+const ISLETS=[[35,7,2.3],[5,33,2.0],[34,33,1.6]];
+function land(i,j){if(i<0||j<0||i>=N||j>=N)return false;if(landMain(i,j))return true;return ISLETS.some(([x,y,r])=>Math.hypot(i+.5-x,j+.5-y)<r);}
+
+// 建築
+const B = {
+  pwc:{x:13.5,y:13.5,w:3,d:3,h:110},
+  hotel:{x:21,y:21.5,w:4,d:3,h:66},
+  stall:{x:21.8,y:25.3,w:1.6,d:0.9,h:26},
+};
+const HOUSES=[[16.5,24,2,1.8,34,'#e8a87c'],[11.5,19.5,2,1.6,30,'#9fc1d9'],[24,12.5,2,2,36,'#e6c36a'],[28,25,1.6,1.6,28,'#c9a0c9'],[19.5,10.5,1.6,1.6,30,'#9fd0b0'],[28.5,15.5,1.8,1.6,30,'#e8a87c']];
+const BIGTREE={x:27.2,y:19.4};
+const OBST=[B.pwc,B.hotel,B.stall,...HOUSES.map(h=>({x:h[0],y:h[1],w:h[2],d:h[3]}))];
+function inRect(x,y,r,m=.25){return x>r.x-m&&x<r.x+r.w+m&&y>r.y-m&&y<r.y+r.d+m;}
+
+const PATH=new Set();
+function addPath(i,j){if(landMain(i,j))PATH.add(i+','+j);}
+for(let i=12;i<=29;i++)addPath(i,18);
+for(let j=17;j<=28;j++)addPath(19,j);
+for(let i=19;i<=25;i++)addPath(i,25);
+for(let j=12;j<=18;j++)addPath(15,j);
+for(let i=19;i<=27;i++)addPath(i,21);
+
+function walkable(x,y){
+  if(!landMain(Math.floor(x),Math.floor(y)))return false;
+  const dx=x-C,dy=y-C; if(Math.hypot(dx,dy)>rad(Math.atan2(dy,dx))-0.7)return false;
+  for(const o of OBST)if(inRect(x,y,o))return false;
+  if(Math.hypot(x-BIGTREE.x,y-BIGTREE.y)<1.1)return false;
+  return true;
+}
+function lineOK(x0,y0,x1,y1){const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*4);for(let k=1;k<=n;k++){const t=k/n;if(!walkable(x0+(x1-x0)*t,y0+(y1-y0)*t))return false;}return true;}
+const WALK=[];for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(walkable(i+.5,j+.5))WALK.push([i+.5,j+.5]);
+
+// 樹木
+const TREES=[];
+for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+  if(!land(i,j)||PATH.has(i+','+j))continue;
+  const x=i+.2+R()*.6,y=j+.2+R()*.6;
+  if(OBST.some(o=>inRect(x,y,o,1.0)))continue;
+  if(Math.hypot(x-BIGTREE.x,y-BIGTREE.y)<2)continue;
+  if(Math.hypot(x-22.6,y-27.5)<2.6)continue; // 集合廣場
+  const edge=!landMain(i,j)?1:(Math.hypot(i+.5-C,j+.5-C)>rad(Math.atan2(j+.5-C,i+.5-C))-2.5?1:0);
+  if(R()<(edge?0.42:0.13))TREES.push({x,y,s:.7+R()*.6,c:R()});
+}
+
+// 預先繪製地形
+const PAD=40;
+const terr=document.createElement('canvas');
+terr.width=N*TW+PAD*2;terr.height=N*TH+PAD*2+CLIFF;
+(function(){
+  const t=terr.getContext('2d');t.translate(N*TW/2+PAD,PAD);
+  const poly=(pts,col)=>{t.beginPath();pts.forEach((p,k)=>k?t.lineTo(p[0],p[1]):t.moveTo(p[0],p[1]));t.closePath();t.fillStyle=col;t.fill();t.strokeStyle=col;t.lineWidth=.8;t.stroke();};
+  const dia=(i,j,dz,col)=>{const a=iso(i,j),b=iso(i+1,j),c=iso(i+1,j+1),d=iso(i,j+1);poly([[a[0],a[1]+dz],[b[0],b[1]+dz],[c[0],c[1]+dz],[d[0],d[1]+dz]],col);};
+  // 淺水光暈
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+    if(land(i,j))continue;let near=9;
+    for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)if(land(i+a,j+b))near=Math.min(near,Math.max(Math.abs(a),Math.abs(b)));
+    if(near===1)dia(i,j,CLIFF,'#9fd2cf');else if(near===2)dia(i,j,CLIFF,'#88c3c6');
+  }
+  const R2=rng(7);
+  for(let s=0;s<2*N;s++)for(let i=0;i<N;i++){const j=s-i;if(j<0||j>=N||!land(i,j))continue;
+    const beach=!land(i+1,j)||!land(i-1,j)||!land(i,j+1)||!land(i,j-1);
+    let col=PATH.has(i+','+j)?'#e9dcc0':beach?'#eadbb2':['#bccf98','#b5ca91','#c3d6a0','#b9cd96'][Math.floor(R2()*4)];
+    dia(i,j,0,col);
+    if(!land(i,j+1)){const a=iso(i,j+1),b=iso(i+1,j+1);poly([a,b,[b[0],b[1]+CLIFF],[a[0],a[1]+CLIFF]],'#d4bd8f');}
+    if(!land(i+1,j)){const a=iso(i+1,j),b=iso(i+1,j+1);poly([a,b,[b[0],b[1]+CLIFF],[a[0],a[1]+CLIFF]],'#b9a173');}
+  }
+})();
+
+// 背景元素
+const MOUNTS=[];{const r=rng(3);for(let k=0;k<16;k++)MOUNTS.push({x:-1650+k*220+r()*80,y:-70+r()*50,h:230+r()*260,w:260+r()*180});MOUNTS.sort((a,b)=>b.h-a.h);}
+const MTREES=[];{const r=rng(5);for(let k=0;k<260;k++){const x=-1900+r()*3800,y=-260+r()*1900;const ex=x/1600,ey=(y-640)/820;if(ex*ex+ey*ey>1.02&&(y>-40||r()<.15))MTREES.push({x,y,s:.6+r()*.6});}MTREES.sort((a,b)=>a.y-b.y);}
+const BOATS=[[-560,500],[620,820],[-300,1080],[880,420]].map(([x,y],k)=>({x,y,p:k*1.7}));
+const CLOUDS=[];{const r=rng(9);for(let k=0;k<9;k++)CLOUDS.push({x:-1700+k*420+r()*120,y:-330+r()*90,s:.8+r()*.7});}
+
+/* ================== 角色 ================== */
+const PAL=['#f08a5d','#6c9bd2','#f6c55b','#8dc77b','#c58fd3','#ef6f6c','#5fb9b0','#e39b5a'];
+const chars=[];
+function makeChar(p,k){
+  const [x,y]=pick(WALK);
+  return {p,x,y,tx:x,ty:y,state:'idle',wait:Math.random()*2,speed:.9+Math.random()*.6,face:1,phase:Math.random()*6,
+    bubble:null,bubbleUntil:0,pending:null,nextChat:performance.now()/1000+3+Math.random()*10,color:PAL[k%PAL.length]};
+}
+PEOPLE.forEach((p,k)=>chars.push(makeChar(p,k)));
+const host={p:HOST,x:22.6,y:26.9,tx:22.6,ty:26.9,state:'host',face:1,phase:0,bubble:null,bubbleUntil:0,nextChat:2,color:'#8b3a2b'};
+chars.push(host);
+
+let gather=false, gatherManual=null;
+const isGather=()=>gatherManual!==null?gatherManual:(Date.now()>=EVENT.getTime()&&Date.now()<EVENT_END.getTime());
+
+function say(c,text,dur=3.2){c.bubble=text;c.bubbleUntil=now()+dur;}
+function now(){return performance.now()/1000;}
+
+function pickTarget(c){
+  const attend=!(rsvp[c.p.name]&&rsvp[c.p.name].status==='no');
+  if(gather&&attend){
+    for(let k=0;k<30;k++){const x=20+Math.random()*6.2,y=26.6+Math.random()*2.6;
+      if(walkable(x,y)&&Math.hypot(x-host.x,y-host.y)>.7&&lineOK(c.x,c.y,x,y)){c.tx=x;c.ty=y;return;}}
+  }
+  for(let k=0;k<25;k++){const [x,y]=pick(WALK);const jx=x+(Math.random()-.5)*.6,jy=y+(Math.random()-.5)*.6;
+    if(Math.hypot(jx-c.x,jy-c.y)<9&&lineOK(c.x,c.y,jx,jy)){c.tx=jx;c.ty=jy;return;}}
+  c.tx=c.x;c.ty=c.y;
+}
+
+const pairCool={};
+function update(dt){
+  const t=now();
+  const g=isGather(); if(g!==gather){gather=g;chars.forEach(c=>{if(c!==host){c.state='idle';c.wait=Math.random();}});}
+  for(const c of chars){
+    if(c.bubble&&t>c.bubbleUntil)c.bubble=null;
+    if(c.pending&&t>=c.pending.t){say(c,c.pending.text);c.pending=null;}
+    if(c===host){
+      if(t>c.nextChat){say(c,gather?pick(['雞排發放中！一人一塊！','排好隊～都有！','歡迎回到紅檜島 🌲']):pick(HOST.lines),3.6);c.nextChat=t+6+Math.random()*5;}
+      continue;
+    }
+    if(c.state==='talk'){if(t>c.talkUntil){c.state='idle';c.wait=.3;}continue;}
+    if(c.state==='idle'){c.wait-=dt;if(c.wait<=0){pickTarget(c);c.state='walk';}}
+    else if(c.state==='walk'){
+      const dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);
+      if(d<.06){c.state='idle';c.wait=gather?4+Math.random()*6:1+Math.random()*3;}
+      else{const st=Math.min(d,c.speed*dt),nx=c.x+dx/d*st,ny=c.y+dy/d*st;
+        if(walkable(nx,ny)){c.x=nx;c.y=ny;const sx=dx-dy;if(Math.abs(sx)>.01)c.face=sx>0?1:-1;}
+        else{c.state='idle';c.wait=.4;}}
+    }
+    if(!c.bubble&&!c.pending&&t>c.nextChat){
+      const nearPwc=Math.hypot(c.x-(B.pwc.x+1.5),c.y-(B.pwc.y+1.5))<3.6;
+      if(gather&&c.state!=='walk')say(c,pick(GATHER_LINES));
+      else if(nearPwc&&Math.random()<.7)say(c,pick(PWC_LINES));
+      else if(Math.random()<.45)say(c,pick(c.p.lines));
+      c.nextChat=t+8+Math.random()*12;
+    }
+  }
+  // 相遇寒暄
+  for(let a=0;a<chars.length;a++)for(let b=a+1;b<chars.length;b++){
+    const A=chars[a],B2=chars[b];
+    if(A.state==='talk'||B2.state==='talk'||A.pending||B2.pending)continue;
+    if(Math.hypot(A.x-B2.x,A.y-B2.y)>1.35)continue;
+    const key=a+'-'+b;if(pairCool[key]&&t<pairCool[key])continue;
+    pairCool[key]=t+(gather?40:28);
+    const starter=A===host?A:(B2===host?B2:(Math.random()<.5?A:B2)), other=starter===A?B2:A;
+    const g1=starter===host?'歡迎！記得 20:30 來拿雞排～':(Math.random()<.3?pick(starter.p.lines):(gather?pick(GATHER_LINES):pick(GREET)));
+    say(starter,g1,3);
+    other.pending={t:t+1.3,text:other===host?'雞排準備好了！':(gather?pick(GATHER_LINES):pick(REPLY))};
+    for(const c of [A,B2])if(c!==host){c.state='talk';c.talkUntil=t+3.6;}
+    const sx=(other.x-other.y)-(starter.x-starter.y);starter.face=sx>=0?1:-1;other.face=-starter.face;
+  }
+}
+
+/* ================== 繪圖 ================== */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1;
+const cam={s:.6,x:0,y:0,follow:null,anim:null};
+function resize(){DPR=Math.min(window.devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cv.style.width=W+'px';cv.style.height=H+'px';}
+function fitView(minS){let s=Math.min(W/1650,H/1050);if(minS)s=clamp(s,minS,1);const cy=iso(C,C)[1]-10;return{s,x:W/2,y:H/2-cy*s+20};}
+resize();Object.assign(cam,fitView(.5));
+addEventListener('resize',()=>{resize();});
+
+const EMOJI_FONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+function P(pts,col){ctx.beginPath();pts.forEach((p,k)=>k?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=col;ctx.fill();}
+const wp=(x,y,h=0)=>{const a=iso(x,y);return[a[0],a[1]-h];};
+function box(x,y,w,d,h,top,left,right,z=0){
+  P([wp(x,y+d,z),wp(x+w,y+d,z),wp(x+w,y+d,z+h),wp(x,y+d,z+h)],left);
+  P([wp(x+w,y,z),wp(x+w,y+d,z),wp(x+w,y+d,z+h),wp(x+w,y,z+h)],right);
+  P([wp(x,y,z+h),wp(x+w,y,z+h),wp(x+w,y+d,z+h),wp(x,y+d,z+h)],top);
+}
+function faceL(x,y,w,d,u0,u1,v0,v1,col){P([wp(x+w*u0,y+d,v0),wp(x+w*u1,y+d,v0),wp(x+w*u1,y+d,v1),wp(x+w*u0,y+d,v1)],col);}
+function faceR(x,y,w,d,u0,u1,v0,v1,col){P([wp(x+w,y+d*u0,v0),wp(x+w,y+d*u1,v0),wp(x+w,y+d*u1,v1),wp(x+w,y+d*u0,v1)],col);}
+function roof(x,y,w,d,h,rh,c1,c2){const ap=wp(x+w/2,y+d/2,h+rh);
+  P([wp(x,y,h),wp(x+w,y,h),ap],c2);P([wp(x,y,h),wp(x,y+d,h),ap],c1);
+  P([wp(x,y+d,h),wp(x+w,y+d,h),ap],c1);P([wp(x+w,y,h),wp(x+w,y+d,h),ap],c2);}
+function tree(x,y,s,c){const [sx,sy]=iso(x,y);
+  ctx.fillStyle='rgba(60,80,40,.18)';ctx.beginPath();ctx.ellipse(sx,sy,9*s,4.5*s,0,0,7);ctx.fill();
+  ctx.fillStyle='#8a6a4a';ctx.fillRect(sx-1.6*s,sy-10*s,3.2*s,10*s);
+  const g1=c<.5?['#7fae6a','#5f9152']:['#93bb72','#6f9e58'];
+  for(let k=0;k<2;k++){const by=sy-8*s-k*9*s,hh=18*s,ww=11*s-k*2.5*s;
+    P([[sx-ww,by],[sx,by+3*s],[sx,by-hh]],g1[0]);P([[sx,by+3*s],[sx+ww,by],[sx,by-hh]],g1[1]);}}
+function bigTree(t){const [sx,sy]=iso(BIGTREE.x,BIGTREE.y);
+  ctx.fillStyle='rgba(40,60,30,.22)';ctx.beginPath();ctx.ellipse(sx,sy,38,17,0,0,7);ctx.fill();
+  P([[sx-8,sy],[sx,sy+4],[sx,sy-70],[sx-6,sy-70]],'#9b4a35');P([[sx,sy+4],[sx+8,sy],[sx+6,sy-70],[sx,sy-70]],'#7a3626');
+  for(let k=0;k<4;k++){const by=sy-40-k*26,ww=40-k*7,hh=50;
+    P([[sx-ww,by],[sx,by+10],[sx,by-hh]],'#4f8a57');P([[sx,by+10],[sx+ww,by],[sx,by-hh]],'#3b6e45');}
+  const sway=Math.sin(t*2)*3;ctx.font=`24px ${EMOJI_FONT}`;ctx.textAlign='center';ctx.fillText('👑',sx+sway*.3,sy-168);}
+function drawPwc(){const b=B.pwc;
+  box(b.x,b.y,b.w,b.d,b.h,'#e9e4dc','#cfc9c0','#b7b0a6');
+  for(let r=0;r<6;r++)for(let c=0;c<4;c++){faceL(b.x,b.y,b.w,b.d,(c+.18)/4,(c+.82)/4,10+r*15,20+r*15,'#7fa6bf');faceR(b.x,b.y,b.w,b.d,(c+.18)/4,(c+.82)/4,10+r*15,20+r*15,'#6a90a8');}
+  faceL(b.x,b.y,b.w,b.d,0,1,b.h-8,b.h,'#d04a02');faceR(b.x,b.y,b.w,b.d,0,1,b.h-8,b.h,'#a83c02');
+  faceL(b.x,b.y,b.w,b.d,.38,.62,0,9,'#3d3d3d');
+  const [sx,sy]=wp(b.x+b.w/2,b.y+b.d/2,b.h);
+  ctx.fillStyle='#2d2d2d';ctx.fillRect(sx-2,sy-26,4,26);
+  ctx.fillStyle='#fff';roundRect(sx-30,sy-48,60,26,6);ctx.fill();
+  ctx.font=`900 18px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='#d04a02';ctx.fillText('pwc',sx,sy-35);ctx.textBaseline='alphabetic';}
+function drawHotel(t){const b=B.hotel;
+  box(b.x,b.y,b.w,b.d,b.h,'#efe5d2','#f6eedd','#e2d5bd');
+  const glow=`rgba(255,${205+Math.sin(t*2)*15|0},120,1)`;
+  for(let r=0;r<2;r++)for(let c=0;c<5;c++){if(r===0&&c>=1&&c<=3)continue;faceL(b.x,b.y,b.w,b.d,(c+.2)/5,(c+.8)/5,24+r*20,36+r*20,glow);}
+  for(let r=0;r<2;r++)for(let c=0;c<3;c++)faceR(b.x,b.y,b.w,b.d,(c+.2)/3,(c+.8)/3,24+r*20,36+r*20,'#f2c770');
+  faceL(b.x,b.y,b.w,b.d,.28,.72,0,20,'#ffe2a3');faceL(b.x,b.y,b.w,b.d,.49,.51,0,20,'#c9a86a');
+  faceL(b.x,b.y,b.w,b.d,.24,.76,20,24,'#8a5a3c');
+  box(b.x+.1,b.y+.1,b.w-.2,b.d-.2,8,'#9c6a48','#8a5a3c','#744a30',b.h);
+  const [sx,sy]=wp(b.x+b.w/2,b.y+b.d/2,b.h+8);
+  ctx.fillStyle='#5b3a2a';roundRect(sx-44,sy-30,88,24,7);ctx.fill();
+  ctx.font=`700 14px ${FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#ffe2a3';ctx.fillText('旅居文旅',sx,sy-18);ctx.textBaseline='alphabetic';}
+function drawStall(t){const b=B.stall;
+  box(b.x,b.y,b.w,b.d,b.h-10,'#c98f5a','#e0a66b','#c58c55');
+  for(let k=0;k<4;k++)faceL(b.x,b.y,b.w,b.d,k/4,(k+.5)/4,b.h-10,b.h-3,'#e2473b'),faceL(b.x,b.y,b.w,b.d,(k+.5)/4,(k+1)/4,b.h-10,b.h-3,'#fff');
+  box(b.x-.1,b.y-.1,b.w+.2,b.d+.2,3,'#e2473b','#c93a30','#b0322a',b.h-3);
+  const [sx,sy]=wp(b.x+b.w/2,b.y+b.d/2,b.h);
+  ctx.globalAlpha=.55;ctx.fillStyle='#fff';
+  for(let k=0;k<3;k++){const ph=(t*.6+k/3)%1;ctx.beginPath();ctx.arc(sx-8+k*8+Math.sin(t*3+k)*3,sy-6-ph*30,3+ph*4,0,7);ctx.fill();}
+  ctx.globalAlpha=1;ctx.font=`18px ${EMOJI_FONT}`;ctx.textAlign='center';ctx.fillText('🍗',sx,sy-2);}
+function drawHouse(h){const [x,y,w,d,hh,c]=h;box(x,y,w,d,hh,'#f3ece0','#f5efe4','#e3d8c6');
+  faceL(x,y,w,d,.4,.6,0,14,'#8a6a4a');faceR(x,y,w,d,.3,.7,12,22,'#9fc6d6');roof(x,y,w,d,hh,22,c,shade(c,-.18));}
+function shade(hex,f){let n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;const m=v=>clamp(Math.round(v*(1+f)),0,255);return'#'+((m(r)<<16)|(m(g)<<8)|m(b)).toString(16).padStart(6,'0');}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function charScale(){return Math.max(1.35,.8/cam.s);}
+function drawChar(c,t){const k=charScale()*(c===host?1.25:1);const [sx,sy]=iso(c.x,c.y);
+  const bob=c.state==='walk'?Math.abs(Math.sin(t*9+c.phase))*3*k:Math.sin(t*2+c.phase)*.6*k;
+  ctx.fillStyle='rgba(50,60,40,.22)';ctx.beginPath();ctx.ellipse(sx,sy,9*k,4*k,0,0,7);ctx.fill();
+  if(c.state==='walk'){const l=Math.sin(t*9+c.phase)*3*k;ctx.fillStyle='#5b4636';ctx.fillRect(sx-4*k+l*.3,sy-6*k,3*k,6*k);ctx.fillRect(sx+1*k-l*.3,sy-6*k,3*k,6*k);}
+  ctx.fillStyle=c.color;roundRect(sx-7*k,sy-20*k-bob,14*k,15*k,5*k);ctx.fill();
+  ctx.fillStyle=c.p.bg;ctx.beginPath();ctx.arc(sx,sy-29*k-bob,11*k,0,7);ctx.fill();
+  ctx.lineWidth=2*k;ctx.strokeStyle='#fff';ctx.stroke();
+  ctx.font=`${14*k}px ${EMOJI_FONT}`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.save();ctx.translate(sx,sy-28.5*k-bob);ctx.scale(c.face,1);ctx.fillText(c.p.emo,0,0);ctx.restore();
+  if(c===host){ctx.font=`${11*k}px ${EMOJI_FONT}`;ctx.fillText('👑',sx,sy-44*k-bob);}
+  ctx.textBaseline='alphabetic';
+  c._head=[sx,sy-29*k-bob,(c===host?50:42)*k];}
+
+/* ---------- 地標標籤 ---------- */
+const PILLS=[
+  {n:'01',t:'PwC 會計師事務所',x:B.pwc.x+1.5,y:B.pwc.y+1.5,h:175,id:'pwc'},
+  {n:'02',t:'旅居文旅大廳',x:B.hotel.x+2,y:B.hotel.y+1.5,h:118,id:'hotel'},
+  {n:'03',t:'紅檜神木',x:BIGTREE.x,y:BIGTREE.y,h:200,id:'tree'},
+  {n:'04',t:'雞排攤',x:B.stall.x-1.4,y:B.stall.y+1.2,h:0,id:'stall'},
+  {n:'05',t:'集合廣場',x:25.6,y:30,h:0,id:'plaza'},
+];
+let pillRects=[];
+
+function render(t){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.fillStyle='#d3dbbb';ctx.fillRect(0,0,W,H);
+  ctx.setTransform(cam.s*DPR,0,0,cam.s*DPR,cam.x*DPR,cam.y*DPR);
+  // 遠山
+  for(const m of MOUNTS){P([[m.x-m.w,m.y],[m.x,m.y-m.h],[m.x+m.w*.1,m.y]],'#c4cfa3');P([[m.x+m.w*.1,m.y],[m.x,m.y-m.h],[m.x+m.w,m.y]],'#adbc8d');}
+  ctx.fillStyle='#d3dbbb';ctx.fillRect(-2600,-80,5200,200);
+  for(const c of CLOUDS){const x=((c.x+t*8+2000)%4000)-2000;ctx.fillStyle='rgba(255,255,255,.95)';
+    for(const [dx,dy,r] of [[0,0,46],[44,8,36],[-42,10,32],[18,-22,34]]){ctx.beginPath();ctx.arc(x+dx*c.s,c.y+dy*c.s,r*c.s,0,7);ctx.fill();}}
+  // 湖
+  const [cx,cy]=iso(C,C);
+  ctx.fillStyle='#e3dcc2';ctx.beginPath();ctx.ellipse(cx,cy+8,1625,835,0,0,7);ctx.fill();
+  ctx.fillStyle='#6fb3bf';ctx.beginPath();ctx.ellipse(cx,cy,1600,820,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2;
+  for(let k=0;k<26;k++){const a=k*2.39,rr=.35+((k*.37)%1)*.55;const wx=cx+Math.cos(a)*1600*rr+Math.sin(t*.6+k)*8,wy=cy+Math.sin(a)*820*rr;ctx.beginPath();ctx.moveTo(wx-14,wy);ctx.quadraticCurveTo(wx,wy-5,wx+14,wy);ctx.stroke();}
+  for(const b of BOATS){const by=b.y+Math.sin(t*1.5+b.p)*3;P([[b.x-16,by],[b.x+16,by],[b.x+10,by+7],[b.x-10,by+7]],'#8a5a3c');P([[b.x-2,by-2],[b.x-2,by-30],[b.x+14,by-4]],'#fff');}
+  for(const m of MTREES){const s=m.s;P([[m.x-8*s,m.y],[m.x,m.y-22*s],[m.x,m.y+2]],'#8fb479');P([[m.x,m.y+2],[m.x,m.y-22*s],[m.x+8*s,m.y]],'#729c5f');}
+  // 島
+  ctx.drawImage(terr,-N*TW/2-PAD,-PAD);
+  // 物件深度排序
+  const objs=[];
+  for(const tr of TREES)objs.push({k:tr.x+tr.y,f:()=>tree(tr.x,tr.y,tr.s,tr.c)});
+  objs.push({k:B.pwc.x+B.pwc.y+3,f:drawPwc});
+  objs.push({k:B.hotel.x+B.hotel.y+3.5,f:()=>drawHotel(t)});
+  objs.push({k:B.stall.x+B.stall.y+1.25,f:()=>drawStall(t)});
+  objs.push({k:BIGTREE.x+BIGTREE.y,f:()=>bigTree(t)});
+  for(const h of HOUSES)objs.push({k:h[0]+h[1]+(h[2]+h[3])/2,f:()=>drawHouse(h)});
+  for(const c of chars)objs.push({k:c.x+c.y,f:()=>drawChar(c,t)});
+  objs.sort((a,b)=>a.k-b.k).forEach(o=>o.f());
+
+  // ===== 螢幕座標層 =====
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  const toS=(wx,wy)=>[wx*cam.s+cam.x,wy*cam.s+cam.y];
+  pillRects=[];
+  const pf=W<520?12:14;ctx.font=`700 ${pf}px ${FONT}`;ctx.textBaseline='middle';
+  for(const p of PILLS){const [wx,wy]=wp(p.x,p.y,p.h);const [sx,sy]=toS(wx,wy);
+    const tw=ctx.measureText(p.t).width,nw=ctx.measureText(p.n).width,w=tw+nw+(pf+16),h=pf+18;const x=sx-w/2,y=sy-h-6;
+    ctx.fillStyle='rgba(0,0,0,.08)';roundRect(x,y+3,w,h,16);ctx.fill();
+    ctx.fillStyle='#fff';roundRect(x,y,w,h,16);ctx.fill();
+    ctx.textAlign='left';ctx.fillStyle='#d9663a';ctx.fillText(p.n,x+12,y+h/2+1);ctx.fillStyle='#4a3328';ctx.fillText(p.t,x+18+nw,y+h/2+1);
+    pillRects.push({x,y,w,h,id:p.id});}
+  // 名牌
+  ctx.font=`700 11px ${FONT}`;ctx.textAlign='center';
+  for(const c of chars){if(!c._head)continue;const [hx,hy,hh]=c._head;const [sx,sy]=toS(hx,hy);
+    const footY=sy+hh*.75*cam.s;const r=rsvp[c.p.name];
+    const label=(c===host?'島主 ':'')+c.p.name+(r?' '+STATUS[r.status].i:'');
+    const w=ctx.measureText(label).width+12;
+    ctx.fillStyle=c===host?'#2f8f5b':(cam.follow===c?'#d9663a':'rgba(74,51,40,.78)');roundRect(sx-w/2,footY,w,17,8.5);ctx.fill();
+    ctx.fillStyle='#fff';ctx.fillText(label,sx,footY+9);}
+  // 對話框
+  ctx.font=`500 13px ${FONT}`;
+  for(const c of chars){if(!c.bubble||!c._head)continue;const [hx,hy,hh]=c._head;const [sx,sy0]=toS(hx,hy);const sy=sy0-hh*.42*cam.s-10;
+    const lines=wrap(c.bubble,170);const lw=Math.max(...lines.map(l=>ctx.measureText(l).width));const w=lw+20,h=lines.length*17+12;
+    const fade=clamp((c.bubbleUntil-now())*3,0,1);ctx.globalAlpha=fade;
+    ctx.fillStyle='rgba(0,0,0,.1)';roundRect(sx-w/2,sy-h-6+2,w,h,10);ctx.fill();
+    ctx.fillStyle=c===host?'#fff7e0':'#fff';roundRect(sx-w/2,sy-h-6,w,h,10);ctx.fill();
+    P([[sx-6,sy-7],[sx+6,sy-7],[sx,sy]],c===host?'#fff7e0':'#fff');
+    ctx.fillStyle='#4a3328';lines.forEach((l,i)=>ctx.fillText(l,sx,sy-h-6+14+i*17));ctx.globalAlpha=1;}
+  ctx.textBaseline='alphabetic';
+}
+function wrap(s,maxW){const tok=s.match(/[A-Za-z0-9'’.,!?~\-]+|\s+|./gu)||[];const out=[];let line='';
+  for(const t of tok){const tryL=line+t;if(ctx.measureText(tryL).width>maxW&&line.trim()){out.push(line.trim());line=t.trimStart();}else line=tryL;}
+  if(line.trim())out.push(line.trim());return out;}
+
+/* ================== 鏡頭/操作 ================== */
+function zoomAt(px,py,ns){ns=clamp(ns,.18,2.4);const wx=(px-cam.x)/cam.s,wy=(py-cam.y)/cam.s;cam.s=ns;cam.x=px-wx*ns;cam.y=py-wy*ns;}
+const ptr=new Map();let drag=null,moved=0,pinch=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});cam.anim=null;
+  if(ptr.size===1){drag={x:e.clientX,y:e.clientY};moved=0;}
+  else if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:cam.s};moved=99;}});
+cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptr.size===2&&pinch){const [a,b]=[...ptr.values()];zoomAt((a.x+b.x)/2,(a.y+b.y)/2,pinch.s*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);}
+  else if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;moved+=Math.abs(dx)+Math.abs(dy);if(moved>6){cam.x+=dx;cam.y+=dy;cam.follow=null;}drag={x:e.clientX,y:e.clientY};}});
+function endPtr(e){const wasClick=ptr.size===1&&moved<=6;ptr.delete(e.pointerId);
+  if(ptr.size<2)pinch=null;if(ptr.size===1){const v=[...ptr.values()][0];drag={x:v.x,y:v.y};}else drag=null;
+  if(wasClick&&e.type==='pointerup')clickAt(e.clientX,e.clientY);}
+cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.anim=null;zoomAt(e.clientX,e.clientY,cam.s*Math.exp(-e.deltaY*.0015));},{passive:false});
+
+function clickAt(x,y){
+  let best=null,bd=1e9;
+  for(const c of chars){if(!c._head)continue;const sx=c._head[0]*cam.s+cam.x,sy=c._head[1]*cam.s+cam.y;const d=Math.hypot(sx-x,sy-y);if(d<Math.max(24,c._head[2]*.5*cam.s)&&d<bd){bd=d;best=c;}}
+  if(best){openChar(best);return;}
+  for(const r of pillRects)if(x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h){openPlace(r.id);return;}
+}
+function flyTo(wx,wy,s){cam.follow=null;cam.anim={s,x:W/2-wx*s,y:H/2-wy*s};}
+
+/* ================== 面板 ================== */
+const panel=document.getElementById('panel'),pc=document.getElementById('pc');
+function openPanel(html){pc.innerHTML=html;panel.classList.add('open');panel.scrollTop=0;}
+function closePanel(){panel.classList.remove('open');}
+document.getElementById('px').onclick=closePanel;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2000);}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function copy(text){try{await navigator.clipboard.writeText(text);}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}toast('已複製，可以貼到 LINE 群組囉！');}
+function rain(){for(let k=0;k<18;k++){const d=document.createElement('div');d.className='fall';d.textContent=pick(['🍗','🌲','🎉']);d.style.left=Math.random()*100+'vw';d.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3500);}}
+
+const EVENT_TXT='11/27（五）20:30｜旅居文旅大廳';
+function avatar(p,size=''){return `<span class="av" style="background:${p.bg}">${p.emo}</span>`;}
+
+let form={name:null,status:'yes',spice:'原味',note:''};
+function openRsvp(name){
+  if(name){form.name=name;const r=rsvp[name];if(r)form={name,status:r.status,spice:r.spice,note:r.note||''};else form={name,status:'yes',spice:'原味',note:''};}
+  renderRsvp();
+}
+function renderRsvp(){
+  openPanel(`<h2>🍗 報名<em>雞排之夜</em></h2><p class="hint">${EVENT_TXT}<br>島主紅檜在大廳發雞排，人到就有！</p>
+  <div class="lbl">1. 你是哪位島民？</div>
+  <div class="grid">${PEOPLE.map(p=>`<button class="chip ${form.name===p.name?'sel':''}" data-n="${esc(p.name)}">${avatar(p)}<span>${esc(p.name)}</span>${rsvp[p.name]?`<span class="st">${STATUS[rsvp[p.name].status].i}</span>`:''}</button>`).join('')}</div>
+  <div class="lbl">2. 會到嗎？</div>
+  <div class="opts">${Object.entries(STATUS).map(([k,v])=>`<button class="opt ${form.status===k?'sel':''}" data-s="${k}">${v.i} ${v.t}</button>`).join('')}</div>
+  <div class="lbl">3. 雞排口味</div>
+  <div class="opts">${SPICE.map(s=>`<button class="opt ${form.spice===s?'sel':''}" data-p="${s}">${s}</button>`).join('')}</div>
+  <div class="lbl">4. 想對大家說（選填）</div>
+  <input type="text" id="note" maxlength="40" placeholder="例如：我會帶飲料！" value="${esc(form.note)}">
+  <button class="btn" id="go" ${form.name?'':'disabled'}>送出報名</button>`);
+  pc.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{form.note=pc.querySelector('#note').value;const r=rsvp[b.dataset.n];form=r?{name:b.dataset.n,status:r.status,spice:r.spice,note:r.note||''}:{...form,name:b.dataset.n};renderRsvp();});
+  pc.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{form.note=pc.querySelector('#note').value;form.status=b.dataset.s;renderRsvp();});
+  pc.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{form.note=pc.querySelector('#note').value;form.spice=b.dataset.p;renderRsvp();});
+  pc.querySelector('#go').onclick=submitRsvp;
+}
+function personalMsg(n){const r=rsvp[n];return `🍗【紅檜島・雞排之夜】${n}：${STATUS[r.status].i} ${STATUS[r.status].t}｜${r.spice}${r.note?'｜'+r.note:''}`;}
+function submitRsvp(){
+  if(!form.name)return;form.note=pc.querySelector('#note').value.trim();
+  rsvp[form.name]={status:form.status,spice:form.spice,note:form.note,time:Date.now()};saveRsvp();
+  const c=chars.find(c=>c.p.name===form.name);
+  if(c){say(c,form.status==='no'?'這次先不去了，下次一定！😢':form.status==='late'?'我會晚點到，留一塊給我！':'我報名了！雞排等我 🍗',4.5);c.pending=null;cam.follow=c;cam.anim=null;
+    if(form.status!=='no'){c.state='idle';c.wait=.2;}}
+  say(host,form.status==='no'?`${form.name} 下次見～`:`收到 ${form.name}！${form.spice}一塊 ✔`,4);
+  if(form.status!=='no')rain();
+  openPanel(`<h2>${STATUS[form.status].i} 報名完成！</h2><p class="hint">把下面這段貼到 LINE 群組，島主才收得到喔～</p>
+    <div class="card" style="font-size:15px;line-height:1.7">${esc(personalMsg(form.name))}</div>
+    <button class="btn" id="cp">📋 複製我的報名訊息</button><button class="btn ghost" id="ls">看全島報名清單</button>`);
+  const n=form.name;pc.querySelector('#cp').onclick=()=>copy(personalMsg(n));pc.querySelector('#ls').onclick=openList;
+}
+function summary(){
+  const by={yes:[],late:[],no:[]},none=[],cnt={};
+  PEOPLE.forEach(p=>{const r=rsvp[p.name];if(!r){none.push(p.name);return;}by[r.status].push(p.name+(r.status!=='no'?`(${r.spice})`:''));if(r.status!=='no')cnt[r.spice]=(cnt[r.spice]||0)+1;});
+  return `🌲【紅檜島・雞排之夜】報名統計\n📍 ${EVENT_TXT}\n✅ 準時到（${by.yes.length}）：${by.yes.join('、')||'—'}\n⏰ 晚點到（${by.late.length}）：${by.late.join('、')||'—'}\n😢 這次不行（${by.no.length}）：${by.no.join('、')||'—'}\n❔ 未回覆（${none.length}）：${none.join('、')||'—'}\n🍗 雞排需求：${Object.entries(cnt).map(([k,v])=>k+'×'+v).join('、')||'—'}`;
+}
+function openList(){
+  const n={yes:0,late:0,no:0};Object.values(rsvp).forEach(r=>n[r.status]++);const none=PEOPLE.length-Object.keys(rsvp).filter(k=>PEOPLE.some(p=>p.name===k)).length;
+  openPanel(`<h2>☰ 島民<em>報名清單</em></h2><p class="hint">${EVENT_TXT}</p>
+  <div class="stats"><div><b>${n.yes}</b>準時到</div><div><b>${n.late}</b>晚點到</div><div><b>${n.no}</b>不行</div><div><b>${none}</b>未回覆</div></div>
+  <div class="card">${PEOPLE.map(p=>{const r=rsvp[p.name];return `<div class="row" data-n="${esc(p.name)}">${avatar(p)}<span class="nm">${esc(p.name)}</span><span class="tg">${r?`${STATUS[r.status].i} ${STATUS[r.status].t}<br>${r.status!=='no'?r.spice:''}${r.note?' · '+esc(r.note):''}`:'❔ 尚未回覆'}</span></div>`}).join('')}</div>
+  <button class="btn" id="cp">📋 複製統計貼到 LINE</button>
+  <button class="btn ghost" id="rs">清除這台裝置的報名紀錄</button>
+  <p class="hint" style="margin-top:12px">※ 報名紀錄存在這台裝置的瀏覽器中；大家報名後請把訊息貼回 LINE 群組彙整。</p>`);
+  pc.querySelectorAll('.row').forEach(r=>r.onclick=()=>openRsvp(r.dataset.n));
+  pc.querySelector('#cp').onclick=()=>copy(summary());
+  pc.querySelector('#rs').onclick=()=>{if(confirm('確定清除這台裝置上的所有報名紀錄？')){rsvp={};saveRsvp();openList();}};
+}
+function openChars(){
+  openPanel(`<h2>☺ 島上<em>角色</em></h2><p class="hint">點一下，鏡頭會跟著他在島上走</p>
+  <div class="grid"><button class="chip" data-n="__host">${avatar(HOST)}<span>島主 紅檜</span></button>${PEOPLE.map(p=>`<button class="chip" data-n="${esc(p.name)}">${avatar(p)}<span>${esc(p.name)}</span>${rsvp[p.name]?`<span class="st">${STATUS[rsvp[p.name].status].i}</span>`:''}</button>`).join('')}</div>`);
+  pc.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{const c=b.dataset.n==='__host'?host:chars.find(c=>c.p.name===b.dataset.n);followChar(c);closePanel();});
+}
+function followChar(c){cam.follow=c;cam.anim=null;if(cam.s<.8)cam.s=.9;say(c,c===host?pick(HOST.lines):pick(c.p.lines));}
+function openChar(c){
+  const r=rsvp[c.p.name];
+  if(c===host){openPanel(`<h2>🌲 島主 <em>紅檜</em></h2><p class="hint">紅檜島的主人，今晚負責發雞排。</p><div class="event">📅 <b>11/27（五）</b><br>🕣 <b>20:30</b><br>📍 <b>旅居文旅大廳</b><br>🍗 島主請吃雞排，人到就有！</div><button class="btn" id="go">我要報名</button><button class="btn ghost" id="fl">跟著島主</button>`);
+    pc.querySelector('#go').onclick=()=>openRsvp();pc.querySelector('#fl').onclick=()=>{followChar(c);closePanel();};say(c,pick(HOST.lines));return;}
+  say(c,pick(c.p.lines));
+  openPanel(`<h2>${c.p.emo} <em>${esc(c.p.name)}</em></h2><p class="hint">PwC 校友・紅檜島島民</p>
+  <div class="card">${r?`${STATUS[r.status].i} ${STATUS[r.status].t}${r.status!=='no'?'｜'+r.spice:''}${r.note?'<br>💬 '+esc(r.note):''}`:'❔ 還沒報名'}</div>
+  <button class="btn" id="go">${r?'修改報名':'我是'+esc(c.p.name)+'，我要報名'}</button><button class="btn ghost" id="fl">跟著他逛島</button>`);
+  pc.querySelector('#go').onclick=()=>openRsvp(c.p.name);pc.querySelector('#fl').onclick=()=>{followChar(c);closePanel();};
+}
+function openPlace(id){
+  const info={
+    pwc:['01','PwC 會計師事務所','全島島民共同的老東家。大家曾在這裡一起熬過 busy season、一起打 tickmark、一起深夜叫外送。如今各奔東西，今晚都回到這座島。',[B.pwc.x+1.5,B.pwc.y+1.5]],
+    hotel:['02','旅居文旅大廳','🎯 今晚的集合地點！<br>📅 <b>11/27（五）20:30</b><br>島主紅檜會在大廳發雞排，人到就有。',[B.hotel.x+2,B.hotel.y+1.5]],
+    tree:['03','紅檜神木','千年紅檜，島主的化身（？）守護全島與雞排，頭上的皇冠代表島主身分。',[BIGTREE.x,BIGTREE.y]],
+    stall:['04','雞排攤','今晚限定的雞排攤，香味飄滿全島。口味可選原味、小辣、中辣、大辣。',[B.stall.x+.8,B.stall.y+.5]],
+    plaza:['05','集合廣場','20:30 一到，報名的島民會自動走來這裡排隊領雞排。',[23.2,28.4]],
+  }[id];
+  const [wx,wy]=iso(...info[3]);flyTo(wx,wy-40,Math.max(cam.s,.85));
+  openPanel(`<h2><em>${info[0]}</em> ${info[1]}</h2><div class="event" style="margin-top:10px">${info[2]}</div>${id==='pwc'?'':'<button class="btn" id="go">🍗 我要報名</button>'}`);
+  const g=pc.querySelector('#go');if(g)g.onclick=()=>openRsvp();
+}
+function countdownText(){const d=EVENT-Date.now();if(d<=0)return Date.now()<EVENT_END?'🍗 雞排發放中！':'🎉 活動結束，感謝大家！';
+  const s=Math.floor(d/1000),D=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60;return(D?D+' 天 ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
+function openTime(){
+  openPanel(`<h2>◷ 雞排<em>倒數</em></h2><div class="count" id="cd">${countdownText()}</div>
+  <div class="event">📅 <b>11/27（五）</b>　🕣 <b>20:30</b><br>📍 <b>旅居文旅大廳</b><br>🌲 島主紅檜發雞排</div>
+  <button class="btn" id="g1">${gather?'🏝️ 解散，自由活動':'📣 預演：全員集合到旅居'}</button>
+  <p class="hint" style="margin-top:10px">到了 20:30，有報名（或沒說不來）的島民會自動走到集合廣場。</p>`);
+  pc.querySelector('#g1').onclick=()=>{gatherManual=!gather;closePanel();if(gatherManual){const [wx,wy]=iso(23,27);flyTo(wx,wy-30,Math.max(cam.s,.85));say(host,'全員集合！雞排來囉～',4);}};
+}
+document.querySelectorAll('.side button').forEach(b=>b.onclick=()=>{const a=b.dataset.act;
+  if(a==='fit'){cam.follow=null;cam.anim=fitView();closePanel();}else if(a==='chars')openChars();else if(a==='list')openList();else openTime();});
+document.getElementById('cta').onclick=()=>openRsvp();
+
+/* ================== 主迴圈 ================== */
+const ticker=document.getElementById('ticker');let last=performance.now(),tick=0;
+function loop(ms){const dt=Math.min(.05,(ms-last)/1000);last=ms;const t=ms/1000;
+  update(dt);
+  if(cam.follow){const [wx,wy]=iso(cam.follow.x,cam.follow.y);cam.x+=(W/2-wx*cam.s-cam.x)*.08;cam.y+=(H/2-(wy-30)*cam.s-cam.y)*.08;}
+  else if(cam.anim){const a=cam.anim;cam.s+=(a.s-cam.s)*.1;cam.x+=(a.x-cam.x)*.1;cam.y+=(a.y-cam.y)*.1;if(Math.abs(a.s-cam.s)<.002&&Math.abs(a.x-cam.x)<.5)cam.anim=null;}
+  render(t);
+  if(ms-tick>500){tick=ms;const n=Object.values(rsvp).filter(r=>r.status!=='no').length;
+    ticker.innerHTML=`📍 旅居文旅大廳　⏳ <b>${countdownText()}</b>　🍗 已報名 <b>${n}</b>/15`;
+    const cd=document.getElementById('cd');if(cd)cd.textContent=countdownText();}
+  requestAnimationFrame(loop);}
+setTimeout(()=>say(host,'歡迎來到紅檜島！🌲',4),600);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
