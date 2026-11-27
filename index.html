@@ -25,6 +25,10 @@ body.yuyu .brand{background:rgba(30,26,52,.9);color:#e8e2ff}
 .mus{position:fixed;left:12px;bottom:24px;width:48px;height:48px;border-radius:50%;border:none;background:rgba(255,255,255,.93);font-size:20px;box-shadow:0 3px 10px rgba(0,0,0,.15);z-index:5;cursor:pointer}
 .ticker{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.93);border-radius:999px;padding:7px 16px;font-size:13px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.1);z-index:5}
 .ticker b{color:var(--or)}
+.ticker{max-width:calc(100vw - 20px);text-align:center;line-height:1.5}
+.ticker .sep{opacity:.35;margin:0 4px}
+.ticker .sb{opacity:.85}
+@media(max-width:520px){.ticker{white-space:normal;font-size:12px;padding:6px 12px;border-radius:16px;bottom:82px}.ticker .sbt{display:none}}
 .cta{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--or);color:#fff;font-weight:900;font-size:18px;border:none;border-radius:999px;padding:13px 34px;box-shadow:0 6px 18px rgba(0,0,0,.25);font-family:inherit;cursor:pointer;z-index:5;white-space:nowrap}
 .chatbar{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);width:min(560px,calc(100vw - 20px));background:rgba(255,255,255,.96);border-radius:18px;padding:8px;display:none;gap:6px;box-shadow:0 4px 18px rgba(0,0,0,.18);z-index:6}
 .chatbar.open{display:flex}
@@ -143,7 +147,7 @@ const STORE = 'hinoki-island-rsvp-v1';
    把 Firebase Realtime Database 的網址貼在下面引號內，例如：
    https://hinoki-island-default-rtdb.asia-southeast1.firebasedatabase.app
    留空 = 只存在自己的手機（不同步） */
-const FIREBASE_URL = 'https://hinoki-island-default-rtdb.asia-southeast1.firebasedatabase.app';
+const FIREBASE_URL = '';
 const DB_PATH = 'hinoki-20261127';
 
 const PEOPLE = [
@@ -259,6 +263,7 @@ function applyRemote(data){
   }
   syncReady=true;
   if(typeof refreshViews==='function')refreshViews();
+  if(typeof updateTicker==='function')updateTicker();
 }
 async function loadRemote(){
   if(!SHARED)return;
@@ -283,6 +288,20 @@ async function pushRsvp(name,rec){
   myLastPush[name]=rec.time;
   try{const r=await fetch(refUrl(name),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(rec)});if(!r.ok)throw new Error(r.status);return true;}
   catch(e){syncState='error';return false;}
+}
+/* 統一計算：底部、清單、統計文字都用這一個 */
+function countRsvp(){
+  const c={yes:0,late:0,no:0,none:0,chicken:0};
+  for(const p of PEOPLE){const r=rsvp[p.name];
+    if(!r||!STATUS[r.status]){c.none++;continue;}
+    c[r.status]++;
+    if(r.status!=='no'&&r.spice!=='不吃雞排')c.chicken++;}
+  return c;
+}
+function updateTicker(){
+  const el=document.getElementById('ticker');if(!el)return;
+  const c=countRsvp(),b=syncBadge(),dot=b.split(' ')[0],txt=b.slice(dot.length+1);
+  el.innerHTML=`⏳ <b>${countdownText()}</b><span class="sep">｜</span>✅ <b>${c.yes}</b> ⏰ <b>${c.late}</b> 😢 <b>${c.no}</b> ❔ <b>${c.none}</b><span class="sep">｜</span>🍗 <b>${c.chicken}</b> 份<span class="sep">｜</span><span class="sb">${dot}<span class="sbt"> ${txt}</span></span>`;
 }
 function syncBadge(){return {live:'🟢 全島即時同步',poll:'🟢 已同步',connecting:'🟡 連線中…',error:'🔴 同步中斷，重試中',local:'⚪ 僅本機'}[syncState];}
 const now = ()=>performance.now()/1000;
@@ -890,11 +909,12 @@ function summary(){
   PEOPLE.forEach(p=>{const r=rsvp[p.name];if(!r){none.push(p.name);return;}by[r.status].push(p.name+(r.status!=='no'?`(${r.spice})`:''));if(r.status!=='no')cnt[r.spice]=(cnt[r.spice]||0)+1;});
   return `🌲【紅檜島・雞排之夜】報名統計\n📍 ${EVENT_TXT}\n✅ 準時到（${by.yes.length}）：${by.yes.join('、')||'—'}\n⏰ 晚點到（${by.late.length}）：${by.late.join('、')||'—'}\n😢 這次不行（${by.no.length}）：${by.no.join('、')||'—'}\n❔ 未回覆（${none.length}）：${none.join('、')||'—'}\n🍗 雞排需求：${Object.entries(cnt).map(([k,v])=>k+'×'+v).join('、')||'—'}`;
 }
-function refreshViews(){if(panel.classList.contains('open')&&pc.dataset.view==='list'){const k=panel.scrollTop;openList();panel.scrollTop=k;}}
+function refreshViews(){updateTicker();if(panel.classList.contains('open')&&pc.dataset.view==='list'){const k=panel.scrollTop;openList();panel.scrollTop=k;}}
 function openList(){
-  const n={yes:0,late:0,no:0};PEOPLE.forEach(p=>{if(rsvp[p.name])n[rsvp[p.name].status]++;});const none=PEOPLE.filter(p=>!rsvp[p.name]).length;
+  const n=countRsvp(),none=n.none;
   openPanel(`<h2>☰ 島民<em>報名清單</em></h2><p class="hint">${EVENT_TXT}</p>
   <div class="stats"><div><b>${n.yes}</b>準時到</div><div><b>${n.late}</b>晚點到</div><div><b>${n.no}</b>不行</div><div><b>${none}</b>未回覆</div></div>
+  <p class="hint" style="text-align:center;margin:6px 0 0">🍗 預計雞排 <b style="color:var(--or)">${n.chicken}</b> 份（準時＋晚到，扣除不吃雞排）</p>
   <div class="card">${PEOPLE.map(p=>{const r=rsvp[p.name];return `<div class="row" data-n="${esc(p.name)}">${av(p.name)}<span class="nm">${esc(p.name)}</span><span class="tg">${r?`${STATUS[r.status].i} ${STATUS[r.status].t}<br>${r.status!=='no'?r.spice:''}${r.note?' · '+esc(r.note):''}`:'❔ 尚未回覆'}</span></div>`}).join('')}</div>
   <button type="button" class="btn" id="cp">📋 複製統計貼到 LINE</button>
   ${SHARED?'':'<button type="button" class="btn ghost" id="rs">清除這台裝置的報名紀錄</button>'}
@@ -1013,8 +1033,7 @@ function loop(ms){const dt=Math.min(.05,(ms-last)/1000);last=ms;const t=ms/1000;
   if(cam.follow){const [wx,wy]=iso(cam.follow.x,cam.follow.y);cam.x+=(W/2-wx*cam.s-cam.x)*.08;cam.y+=(H/2-(wy-30)*cam.s-cam.y)*.08;}
   else if(cam.anim){const a=cam.anim;cam.s+=(a.s-cam.s)*.06;cam.x+=(a.x-cam.x)*.06;cam.y+=(a.y-cam.y)*.06;if(Math.abs(a.s-cam.s)<.002&&Math.abs(a.x-cam.x)<.5)cam.anim=null;}
   render(t);
-  if(ms-tick>500){tick=ms;const n=PEOPLE.filter(p=>rsvp[p.name]&&rsvp[p.name].status!=='no').length;
-    ticker.innerHTML=`⏳ <b>${countdownText()}</b>　🍗 已報名 <b>${n}</b>/15　<span style="opacity:.8">${syncBadge()}</span>`;
+  if(ms-tick>500){tick=ms;updateTicker();
     const cd=document.getElementById('cd');if(cd)cd.textContent=countdownText();
     const icd=document.getElementById('icd');if(icd)icd.textContent='⏳ '+countdownText();}
   requestAnimationFrame(loop);}
