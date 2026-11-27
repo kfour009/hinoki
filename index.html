@@ -93,7 +93,7 @@ input[type=text]{width:100%;border:2px solid #eadfcf;border-radius:12px;padding:
 
 <script>
 /* ================== 基本設定 ================== */
-const EVENT = new Date('2026-11-27T20:30:00+08:00');
+const EVENT = new Date('2026-11-27T19:30:00+08:00');
 const EVENT_END = new Date(EVENT.getTime() + 3 * 3600e3);
 const STORE = 'hinoki-island-rsvp-v1';
 
@@ -115,9 +115,9 @@ const PEOPLE = [
   {name:'豪大大雞排士林總店', emo:'🍗', bg:'#f0b35a', lines:['雞排我專業的','比臉還大的雞排！','今晚由紅檜島主請客']},
 ];
 const HOST = {name:'紅檜', emo:'🌲', bg:'#2f8f5b', host:true,
-  lines:['我是島主紅檜 🌲','11/27（五）20:30 旅居文旅大廳！','雞排我請，人到就有！','還沒報名的，按下面按鈕～']};
+  lines:['我是島主紅檜 🌲','11/27（五）19:30 旅居文旅大廳！','雞排我請，人到就有！','還沒報名的，按下面按鈕～']};
 
-const GREET = ['嗨～好久不見！','欸！你也在島上！','還記得 PwC 的 busy season 嗎？','最近還在查帳嗎？','今晚 20:30 旅居見？','你雞排要辣嗎？','工時表填了沒 😂','以前同一個 engagement 欸！','你看起來氣色不錯耶！'];
+const GREET = ['嗨～好久不見！','欸！你也在島上！','還記得 PwC 的 busy season 嗎？','最近還在查帳嗎？','今晚 19:30 旅居見？','你雞排要辣嗎？','工時表填了沒 😂','以前同一個 engagement 欸！','你看起來氣色不錯耶！'];
 const REPLY = ['哈哈對啊！','當然記得，回不去了 😭','等等旅居見！','我要大辣！','早就不填工時表啦～','你還是沒變耶！','雞排我已經餓了','tickmark 打到手軟的日子…','一起走過去吧！'];
 const PWC_LINES = ['老東家還是一樣亮…','當年在這裡加班到天亮','這裡的影印機還記得我嗎','PwC 的回憶湧上心頭'];
 const GATHER_LINES = ['雞排好香！','島主萬歲 🌲','排隊排隊～','我要兩塊！','乾杯（用雞排）！'];
@@ -278,7 +278,7 @@ function update(dt){
     const key=a+'-'+b;if(pairCool[key]&&t<pairCool[key])continue;
     pairCool[key]=t+(gather?40:28);
     const starter=A===host?A:(B2===host?B2:(Math.random()<.5?A:B2)), other=starter===A?B2:A;
-    const g1=starter===host?'歡迎！記得 20:30 來拿雞排～':(Math.random()<.3?pick(starter.p.lines):(gather?pick(GATHER_LINES):pick(GREET)));
+    const g1=starter===host?'歡迎！記得 19:30 來拿雞排～':(Math.random()<.3?pick(starter.p.lines):(gather?pick(GATHER_LINES):pick(GREET)));
     say(starter,g1,3);
     other.pending={t:t+1.3,text:other===host?'雞排準備好了！':(gather?pick(GATHER_LINES):pick(REPLY))};
     for(const c of [A,B2])if(c!==host){c.state='talk';c.talkUntil=t+3.6;}
@@ -475,7 +475,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 async function copy(text){try{await navigator.clipboard.writeText(text);}catch(e){const ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}toast('已複製，可以貼到 LINE 群組囉！');}
 function rain(){for(let k=0;k<18;k++){const d=document.createElement('div');d.className='fall';d.textContent=pick(['🍗','🌲','🎉']);d.style.left=Math.random()*100+'vw';d.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3500);}}
 
-const EVENT_TXT='11/27（五）20:30｜旅居文旅大廳';
+const EVENT_TXT='11/27（五）19:30｜旅居文旅大廳';
 function avatar(p,size=''){return `<span class="av" style="background:${p.bg}">${p.emo}</span>`;}
 
 let form={name:null,status:'yes',spice:'原味',note:''};
@@ -549,10 +549,10 @@ function openChar(c){
 function openPlace(id){
   const info={
     pwc:['01','PwC 會計師事務所','全島島民共同的老東家。大家曾在這裡一起熬過 busy season、一起打 tickmark、一起深夜叫外送。如今各奔東西，今晚都回到這座島。',[B.pwc.x+1.5,B.pwc.y+1.5]],
-    hotel:['02','旅居文旅大廳','🎯 今晚的集合地點！<br>📅 <b>11/27（五）20:30</b><br>島主紅檜會在大廳發雞排，人到就有。',[B.hotel.x+2,B.hotel.y+1.5]],
+    hotel:['02','旅居文旅大廳','🎯 今晚的集合地點！<br>📅 <b>11/27（五）19:30</b><br>島主紅檜會在大廳發雞排，人到就有。',[B.hotel.x+2,B.hotel.y+1.5]],
     tree:['03','紅檜神木','千年紅檜，島主的化身（？）守護全島與雞排，頭上的皇冠代表島主身分。',[BIGTREE.x,BIGTREE.y]],
     stall:['04','雞排攤','今晚限定的雞排攤，香味飄滿全島。口味可選原味、小辣、中辣、大辣。',[B.stall.x+.8,B.stall.y+.5]],
-    plaza:['05','集合廣場','20:30 一到，報名的島民會自動走來這裡排隊領雞排。',[23.2,28.4]],
+    plaza:['05','集合廣場','19:30 一到，報名的島民會自動走來這裡排隊領雞排。',[23.2,28.4]],
   }[id];
   const [wx,wy]=iso(...info[3]);flyTo(wx,wy-40,Math.max(cam.s,.85));
   openPanel(`<h2><em>${info[0]}</em> ${info[1]}</h2><div class="event" style="margin-top:10px">${info[2]}</div>${id==='pwc'?'':'<button class="btn" id="go">🍗 我要報名</button>'}`);
@@ -562,9 +562,9 @@ function countdownText(){const d=EVENT-Date.now();if(d<=0)return Date.now()<EVEN
   const s=Math.floor(d/1000),D=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60;return(D?D+' 天 ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0');}
 function openTime(){
   openPanel(`<h2>◷ 雞排<em>倒數</em></h2><div class="count" id="cd">${countdownText()}</div>
-  <div class="event">📅 <b>11/27（五）</b>　🕣 <b>20:30</b><br>📍 <b>旅居文旅大廳</b><br>🌲 島主紅檜發雞排</div>
+  <div class="event">📅 <b>11/27（五）</b>　🕣 <b>19:30</b><br>📍 <b>旅居文旅大廳</b><br>🌲 島主紅檜發雞排</div>
   <button class="btn" id="g1">${gather?'🏝️ 解散，自由活動':'📣 預演：全員集合到旅居'}</button>
-  <p class="hint" style="margin-top:10px">到了 20:30，有報名（或沒說不來）的島民會自動走到集合廣場。</p>`);
+  <p class="hint" style="margin-top:10px">到了 19:30，有報名（或沒說不來）的島民會自動走到集合廣場。</p>`);
   pc.querySelector('#g1').onclick=()=>{gatherManual=!gather;closePanel();if(gatherManual){const [wx,wy]=iso(23,27);flyTo(wx,wy-30,Math.max(cam.s,.85));say(host,'全員集合！雞排來囉～',4);}};
 }
 document.querySelectorAll('.side button').forEach(b=>b.onclick=()=>{const a=b.dataset.act;
